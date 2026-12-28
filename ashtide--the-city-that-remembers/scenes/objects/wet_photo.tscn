@@ -1,0 +1,51 @@
+[gd_scene format=3 load_steps=7]
+
+[ext_resource type="Script" path="res://scripts/objects/wet_photo.gd" id="1_photo"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_trigger"]
+radius = 2.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pedestal"]
+albedo_color = Color(0.28, 0.28, 0.32, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_photo"]
+albedo_color = Color(0.72, 0.88, 0.96, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.25, 0.55, 0.7, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_photo"]
+size = Vector3(0.48, 0.03, 0.36)
+
+[node name="WetPhoto" type="Area3D"]
+script = ExtResource("1_photo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_trigger")
+
+[node name="Pedestal" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+use_collision = true
+size = Vector3(0.8, 1.1, 0.8)
+material = SubResource("StandardMaterial3D_pedestal")
+
+[node name="PhotoMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 0, 1.12, 0)
+material_override = SubResource("StandardMaterial3D_photo")
+mesh = SubResource("BoxMesh_photo")
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.4, 0.8, 1, 1)
+light_energy = 1.2
+omni_range = 4.0
+
+[node name="PromptLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+visible = false
+billboard = 1
+text = "Press [E] - Inspect Wet Photo"
+font_size = 42
+outline_size = 10

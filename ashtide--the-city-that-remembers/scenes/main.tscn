@@ -1,0 +1,17 @@
+[gd_scene format=3 load_steps=5]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://bly2i7bqh8uw1" path="res://scenes/street/street.tscn" id="2_street"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/wet_photo.tscn" id="4_photo"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="Street" parent="." instance=ExtResource("2_street")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 14)
+
+[node name="WetPhoto" parent="." instance=ExtResource("4_photo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
