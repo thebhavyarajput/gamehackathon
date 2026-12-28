@@ -1,13 +1,37 @@
 extends Node3D
 
 @onready var street: StreetController = $Street
-@onready var wet_photo: WetPhoto = $WetPhoto
+@onready var player: PlayerController = $Player
+@onready var boat: Boat = $Boat
+@onready var dialogue_ui: DialogueUI = $DialogueUI
+@onready var journal_ui: JournalUI = $JournalUI
+@onready var ending_ui: EndingUI = $EndingUI
+@onready var memory_emitter: MemoryEmitter = $MemoryEmitter
+@onready var mira: NPCCharacter = $Mira
+@onready var voss: NPCCharacter = $Voss
+@onready var dr_kael: NPCCharacter = $DrKael
 
 
 func _ready() -> void:
-	wet_photo.interacted.connect(_on_wet_photo_interacted)
+	journal_ui.setup(player)
+	street.state_changed.connect(_on_street_state_changed)
+	dialogue_ui.street_state_requested.connect(street.set_state)
+	ending_ui.ending_chosen.connect(street.set_state)
+	memory_emitter.activated.connect(_on_memory_emitter_activated)
+
+	for npc: NPCCharacter in [mira, voss, dr_kael]:
+		npc.talked_to.connect(_on_npc_talked_to)
 
 
-func _on_wet_photo_interacted() -> void:
-	street.toggle_flood()
-	wet_photo.set_memory_active(street.is_flooded())
+func _on_npc_talked_to(npc: NPCCharacter, interactor: PlayerController) -> void:
+	dialogue_ui.open_dialogue(npc.npc_id, interactor)
+
+
+func _on_memory_emitter_activated(interactor: PlayerController) -> void:
+	ending_ui.open_choice(interactor)
+
+
+func _on_street_state_changed(new_state: StreetController.StreetState) -> void:
+	var flooded: bool = (new_state == StreetController.StreetState.FLOOD)
+	boat.set_flooded(flooded)
+	journal_ui.set_street_state(new_state)

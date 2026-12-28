@@ -1,7 +1,8 @@
-[gd_scene format=3 load_steps=9]
+[gd_scene format=3 load_steps=11]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/player/player_interactor.gd" id="3_interactor"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -22,6 +23,9 @@ size = Vector3(0.42, 0.16, 0.2)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_camera"]
 radius = 0.2
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_detector"]
+radius = 2.6
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1_player")
@@ -51,3 +55,50 @@ margin = 0.25
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
 current = true
+
+[node name="InteractionDetector" type="Area3D" parent="."]
+script = ExtResource("3_interactor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionDetector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("SphereShape3D_detector")
+
+[node name="InteractionHUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="PromptPanel" type="PanelContainer" parent="InteractionHUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -88.0
+offset_right = 180.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PromptLabel" type="Label" parent="InteractionHUD/PromptPanel"]
+layout_mode = 2
+text = "[E] Interact"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MessagePanel" type="PanelContainer" parent="InteractionHUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 24.0
+offset_right = 300.0
+offset_bottom = 84.0
+grow_horizontal = 2
+
+[node name="MessageLabel" type="Label" parent="InteractionHUD/MessagePanel"]
+layout_mode = 2
+text = "Message"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

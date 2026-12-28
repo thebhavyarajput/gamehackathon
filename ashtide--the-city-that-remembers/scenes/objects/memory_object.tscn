@@ -1,0 +1,25 @@
+[gd_scene format=3 load_steps=5]
+
+[ext_resource type="Script" path="res://scripts/objects/memory_object.gd" id="1_mem"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
+radius = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_object"]
+size = Vector3(0.45, 0.28, 0.35)
+
+[node name="MemoryObject" type="Area3D"]
+script = ExtResource("1_mem")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("SphereShape3D_interact")
+
+[node name="VisualMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 0, 0.22, 0)
+mesh = SubResource("BoxMesh_object")
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+light_energy = 1.4
+omni_range = 3.5

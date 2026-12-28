@@ -1,0 +1,51 @@
+[gd_scene format=3 load_steps=10]
+
+[ext_resource type="Script" path="res://scripts/objects/boat.gd" id="1_boat"]
+[ext_resource type="Script" path="res://scripts/objects/boat_interact_zone.gd" id="2_zone"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
+size = Vector3(2, 0.7, 3.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.45, 0.28, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hull"]
+size = Vector3(2, 0.5, 3.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trim"]
+albedo_color = Color(0.32, 0.2, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bow"]
+size = Vector3(1.2, 0.3, 0.8)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_zone"]
+radius = 2.6
+
+[node name="Boat" type="CharacterBody3D"]
+script = ExtResource("1_boat")
+
+[node name="HullCollision" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_hull")
+
+[node name="HullMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("StandardMaterial3D_wood")
+mesh = SubResource("BoxMesh_hull")
+
+[node name="BowMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -1.7)
+material_override = SubResource("StandardMaterial3D_trim")
+mesh = SubResource("BoxMesh_bow")
+
+[node name="SeatPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+
+[node name="ExitPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+
+[node name="BoardZone" type="Area3D" parent="."]
+script = ExtResource("2_zone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BoardZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("SphereShape3D_zone")
