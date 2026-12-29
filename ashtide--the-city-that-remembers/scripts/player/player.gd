@@ -74,8 +74,3 @@ func _setup_input_actions() -> void:
 			var key_event: InputEventKey = InputEventKey.new()
 			key_event.physical_keycode = key_bindings[action_name]
 			InputMap.action_add_event(action_name, key_event)
-
-	var tab_event: InputEventKey = InputEventKey.new()
-	tab_event.physical_keycode = KEY_TAB
-	if not InputMap.action_has_event("journal", tab_event):
-		InputMap.action_add_event("journal", tab_event)

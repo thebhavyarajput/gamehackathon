@@ -14,7 +14,7 @@ var _message_timer: float = 0.0
 func _ready() -> void:
 	prompt_panel.visible = false
 	message_panel.visible = false
-	GameState.events().hud_message_requested.connect(_on_hud_message_requested)
+	GameState.hud_message_requested.connect(_on_hud_message_requested)
 
 
 func _physics_process(delta: float) -> void:

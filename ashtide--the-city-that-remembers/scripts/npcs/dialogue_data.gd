@@ -16,6 +16,12 @@ const CHARACTERS: Dictionary = {
 		"wrong_reply": "Fire? No! You're lying—water drowned everything! Stop trying to trick me!",
 		"truth_reply": "Operator 01 triggered the floodgate...? Then I didn't drown the street alone... You caused it?",
 		"reassure_reply": "Okay... maybe you aren't trying to hurt me. I'll listen.",
+		"fallback_emotion": "nervous",
+		"fallback_lines": [
+			"I keep hearing the water slapping against the wall... I don't want to remember more right now.",
+			"Everything went cold and dark that night. If you have something real, show it to me.",
+			"I don't know about secrets. I just remember nobody coming back down the stairs.",
+		],
 	},
 	"guard": {
 		"name": "Voss",
@@ -31,6 +37,12 @@ const CHARACTERS: Dictionary = {
 		"wrong_reply": "A flood? Nonsense! Look at the ash in your hands—stop denying the fire!",
 		"truth_reply": "Both the flood and the fire... triggered by your ID? So that's why the sirens didn't make sense...",
 		"reassure_reply": "Alright... take a breath. Maybe I judged you too fast. What do you have?",
+		"fallback_emotion": "defensive",
+		"fallback_lines": [
+			"Static's bad out here—say that again later, or show me proof if you've got it.",
+			"I only trust what I saw: heat, smoke, and falling brick. Keep digging if you disagree.",
+			"Stay out of the east alley unless you're ready for what's behind that wall.",
+		],
 	},
 	"scientist": {
 		"name": "Dr. Kael",
@@ -46,8 +58,16 @@ const CHARACTERS: Dictionary = {
 		"wrong_reply": "That object is corrupted noise. Nothing happened on this street—stop insisting otherwise.",
 		"truth_reply": "You read your own log... You asked me to wipe everyone's memory, including yours. Inspect the Central Pillar when you are ready to decide.",
 		"reassure_reply": "Very well. Let us speak calmly, like professionals.",
+		"fallback_emotion": "calm",
+		"fallback_lines": [
+			"The city is quiet tonight. Unless you have documentation, there is nothing to discuss.",
+			"Please remain calm. Memory can play tricks when the lights are dim.",
+			"Everything on this street is operating within normal parameters.",
+		],
 	},
 }
+
+static var _fallback_index: int = 0
 
 
 static func get_trust_label(trust: int) -> String:
@@ -69,3 +89,22 @@ static func get_greeting(npc_id: String, trust: int) -> String:
 	if trust == 1:
 		return data["trust_1"]
 	return data["trust_high"]
+
+
+static func get_fallback_reply(npc_id: String, player_message: String) -> Dictionary:
+	var data: Dictionary = CHARACTERS[npc_id]
+	var lower: String = player_message.to_lower()
+	var emotion: String = data["fallback_emotion"]
+
+	if "night" in lower or "happened" in lower or "what" in lower:
+		return {"dialogue": data["ask_night"], "emotion": emotion}
+	if "secret" in lower or "ending" in lower or "truth" in lower:
+		return {
+			"dialogue": "Some doors only open when you bring the right piece of the past.",
+			"emotion": "suspicious",
+		}
+
+	var lines: Array = data["fallback_lines"]
+	var chosen: String = lines[_fallback_index % lines.size()]
+	_fallback_index += 1
+	return {"dialogue": chosen, "emotion": emotion}

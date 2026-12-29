@@ -22,9 +22,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 120.0
-offset_top = -310.0
+offset_top = -360.0
 offset_right = -120.0
-offset_bottom = -28.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -55,6 +55,21 @@ text = "Trust: Neutral (2/3)"
 layout_mode = 2
 text = "Dialogue text goes here."
 autowrap_mode = 2
+
+[node name="ChatRow" type="HBoxContainer" parent="Overlay/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChatInput" type="LineEdit" parent="Overlay/Panel/Margin/VBox/ChatRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Type something to ask..."
+max_length = 200
+
+[node name="SendButton" type="Button" parent="Overlay/Panel/Margin/VBox/ChatRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Ask"
 
 [node name="ChoicesBox" type="VBoxContainer" parent="Overlay/Panel/Margin/VBox"]
 layout_mode = 2

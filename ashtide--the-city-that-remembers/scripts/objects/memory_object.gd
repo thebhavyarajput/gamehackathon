@@ -16,7 +16,7 @@ var _collected: bool = false
 func _ready() -> void:
 	_apply_visual_color()
 	_refresh_state()
-	GameState.events().memory_collected.connect(_on_any_memory_collected)
+	GameState.memory_collected.connect(_on_any_memory_collected)
 
 
 func get_prompt_text() -> String:

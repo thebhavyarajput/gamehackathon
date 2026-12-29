@@ -1,0 +1,10 @@
+{
+  "name": "ashtide-ai-worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "set-key": "npx wrangler secret put GEMINI_API_KEY"
+  }
+}

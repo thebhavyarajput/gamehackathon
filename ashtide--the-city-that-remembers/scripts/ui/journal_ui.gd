@@ -15,8 +15,8 @@ var _current_street_state: StreetController.StreetState = StreetController.Stree
 func _ready() -> void:
 	overlay.visible = false
 	close_button.pressed.connect(close_journal)
-	GameState.events().memory_collected.connect(_on_state_updated)
-	GameState.events().trust_changed.connect(_on_trust_updated)
+	GameState.memory_collected.connect(_on_state_updated)
+	GameState.trust_changed.connect(_on_trust_updated)
 	_refresh_hint()
 
 
@@ -56,7 +56,7 @@ func close_journal() -> void:
 
 
 func _refresh_hint() -> void:
-	var count: int = GameState.events().unlocked_memories.size()
+	var count: int = GameState.unlocked_memories.size()
 	hud_hint_label.text = "[J] Memory Journal (%d/5)" % count
 
 
@@ -81,11 +81,11 @@ func _refresh_contents() -> void:
 
 	memories_label.text = "\n".join(lines)
 
-	trust_label.text = "Trust  —  Mira: %d/3   |   Voss: %d/3   |   Dr. Kael: %d/3" % [
-		GameState.get_trust("child"),
-		GameState.get_trust("guard"),
-		GameState.get_trust("scientist"),
-	]
+	trust_label.text = (
+		"Trust  —  Mira: " + str(GameState.get_trust("child")) + "/3"
+		+ "   |   Voss: " + str(GameState.get_trust("guard")) + "/3"
+		+ "   |   Dr. Kael: " + str(GameState.get_trust("scientist")) + "/3"
+	)
 
 
 func _on_state_updated(_id: String) -> void:
