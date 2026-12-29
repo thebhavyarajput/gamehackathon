@@ -40,7 +40,23 @@ func interact(interactor: Node3D) -> void:
 	if GameState.collect_memory(memory_id):
 		_collected = true
 		_refresh_state()
+		_play_pickup_sound()
 		super.interact(interactor)
+
+
+func _play_pickup_sound() -> void:
+	var path: String = "res://assets/audio/sfx/sfx_pickup.wav"
+	if not ResourceLoader.exists(path):
+		return
+	var stream_res: AudioStream = load(path) as AudioStream
+	if stream_res == null:
+		return
+	var sfx: AudioStreamPlayer = AudioStreamPlayer.new()
+	sfx.stream = stream_res
+	sfx.volume_db = -5.0
+	get_tree().current_scene.add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
 
 
 func _is_locked() -> bool:

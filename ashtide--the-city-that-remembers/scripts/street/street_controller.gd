@@ -2,6 +2,7 @@ class_name StreetController
 extends Node3D
 
 signal state_changed(new_state: StreetState)
+signal transformation_impact(intensity: float, duration: float)
 
 enum StreetState {
 	NORMAL,
@@ -10,22 +11,26 @@ enum StreetState {
 	UNTOUCHED,
 }
 
-const TRANSITION_DURATION: float = 1.2
+const TRANSITION_DURATION: float = 1.25
 const WATER_HIDDEN_Y: float = -0.2
 const WATER_FLOOD_Y: float = 1.05
 const DOOR_CLOSED_Y: float = 1.7
 const DOOR_OPEN_Y: float = 4.9
+const WALL_UP_Y: float = 2.0
+const WALL_FALL_Y: float = -1.6
+const SFX_DIR: String = "res://assets/audio/sfx/"
 
 const STATE_SETTINGS: Dictionary = {
 	StreetState.NORMAL: {
 		"water_visible": false,
 		"water_y": WATER_HIDDEN_Y,
-		"light_color": Color(1.0, 1.0, 1.0),
-		"light_energy": 0.9,
-		"bg_color": Color(0.08, 0.1, 0.15),
-		"ambient_color": Color(0.3, 0.32, 0.38),
-		"fog_color": Color(0.1, 0.12, 0.18),
-		"fog_density": 0.015,
+		"light_color": Color(0.78, 0.84, 0.94),
+		"light_energy": 0.95,
+		"bg_color": Color(0.07, 0.09, 0.15),
+		"ambient_color": Color(0.28, 0.32, 0.42),
+		"fog_color": Color(0.1, 0.13, 0.19),
+		"fog_density": 0.016,
+		"sfx": "",
 	},
 	StreetState.FLOOD: {
 		"water_visible": true,
@@ -34,28 +39,31 @@ const STATE_SETTINGS: Dictionary = {
 		"light_energy": 1.2,
 		"bg_color": Color(0.04, 0.14, 0.2),
 		"ambient_color": Color(0.18, 0.38, 0.48),
-		"fog_color": Color(0.08, 0.22, 0.28),
+		"fog_color": Color(0.07, 0.22, 0.28),
 		"fog_density": 0.032,
+		"sfx": "sfx_flood.wav",
 	},
 	StreetState.FIRE: {
 		"water_visible": false,
 		"water_y": WATER_HIDDEN_Y,
-		"light_color": Color(1.0, 0.52, 0.24),
-		"light_energy": 1.35,
-		"bg_color": Color(0.18, 0.06, 0.03),
-		"ambient_color": Color(0.45, 0.18, 0.1),
-		"fog_color": Color(0.24, 0.09, 0.05),
+		"light_color": Color(1.0, 0.42, 0.14),
+		"light_energy": 1.4,
+		"bg_color": Color(0.17, 0.06, 0.04),
+		"ambient_color": Color(0.46, 0.18, 0.1),
+		"fog_color": Color(0.24, 0.1, 0.06),
 		"fog_density": 0.028,
+		"sfx": "sfx_fire.wav",
 	},
 	StreetState.UNTOUCHED: {
 		"water_visible": false,
 		"water_y": WATER_HIDDEN_Y,
-		"light_color": Color(1.0, 0.96, 0.88),
-		"light_energy": 1.15,
-		"bg_color": Color(0.14, 0.18, 0.28),
-		"ambient_color": Color(0.42, 0.45, 0.52),
-		"fog_color": Color(0.16, 0.19, 0.26),
-		"fog_density": 0.006,
+		"light_color": Color(1.0, 0.88, 0.63),
+		"light_energy": 1.2,
+		"bg_color": Color(0.11, 0.15, 0.25),
+		"ambient_color": Color(0.42, 0.45, 0.54),
+		"fog_color": Color(0.13, 0.17, 0.24),
+		"fog_density": 0.007,
+		"sfx": "sfx_untouched.wav",
 	},
 }
 
@@ -71,6 +79,9 @@ var _transition_tween: Tween
 @onready var west_power_door: CSGBox3D = $WestLabAlcove/WestPowerDoor
 @onready var door_status_light: OmniLight3D = $WestLabAlcove/DoorStatusLight
 @onready var untouched_lights: Node3D = $UntouchedLights
+@onready var rain_particles: CPUParticles3D = $RainParticles
+@onready var ember_particles: CPUParticles3D = $EmberParticles
+@onready var transform_sfx: AudioStreamPlayer = $TransformSFX
 
 
 func _ready() -> void:
@@ -79,6 +90,8 @@ func _ready() -> void:
 	east_alley_rubble.visible = false
 	fire_effects.visible = false
 	untouched_lights.visible = false
+	rain_particles.emitting = false
+	ember_particles.emitting = false
 	door_status_light.light_color = Color(1.0, 0.2, 0.2)
 
 
@@ -112,29 +125,47 @@ func _apply_state(state: StreetState) -> void:
 	if show_water:
 		flood_water.visible = true
 
+	var is_flood: bool = (state == StreetState.FLOOD)
 	var is_fire: bool = (state == StreetState.FIRE)
 	var is_untouched: bool = (state == StreetState.UNTOUCHED)
 
-	# Fire collapsed wall
-	east_alley_wall.visible = not is_fire
-	east_alley_wall.use_collision = not is_fire
-	east_alley_rubble.visible = is_fire
+	rain_particles.emitting = is_flood
+	ember_particles.emitting = is_fire
 	fire_effects.visible = is_fire
+	east_alley_rubble.visible = is_fire
+	east_alley_wall.use_collision = not is_fire
 
-	# Untouched streetlamps and power door
 	untouched_lights.visible = is_untouched
 	west_power_door.use_collision = not is_untouched
 	door_status_light.light_color = Color(0.2, 1.0, 0.35) if is_untouched else Color(1.0, 0.2, 0.2)
 	var target_door_y: float = DOOR_OPEN_Y if is_untouched else DOOR_CLOSED_Y
 
+	_play_sfx(settings["sfx"])
+	if is_fire:
+		transformation_impact.emit(0.22, 0.55)
+	elif is_flood:
+		transformation_impact.emit(0.14, 0.45)
+	elif is_untouched:
+		transformation_impact.emit(0.08, 0.3)
+
 	_transition_tween = create_tween()
 	_transition_tween.set_parallel(true)
+
+	# Falling / rising East Alley wall animation
+	if is_fire:
+		east_alley_wall.visible = true
+		_transition_tween.tween_property(east_alley_wall, "position:y", WALL_FALL_Y, 0.85)
+		_transition_tween.tween_property(east_alley_wall, "rotation:z", -0.25, 0.85)
+	else:
+		east_alley_wall.visible = true
+		_transition_tween.tween_property(east_alley_wall, "position:y", WALL_UP_Y, 0.7)
+		_transition_tween.tween_property(east_alley_wall, "rotation:z", 0.0, 0.7)
 
 	_transition_tween.tween_property(
 		flood_water, "position:y", settings["water_y"], TRANSITION_DURATION
 	)
 	_transition_tween.tween_property(
-		west_power_door, "position:y", target_door_y, 0.8
+		west_power_door, "position:y", target_door_y, 0.85
 	)
 	_transition_tween.tween_property(
 		directional_light, "light_color", settings["light_color"], TRANSITION_DURATION
@@ -158,7 +189,25 @@ func _apply_state(state: StreetState) -> void:
 			env, "fog_density", settings["fog_density"], TRANSITION_DURATION
 		)
 
-	if not show_water:
+	if not show_water or is_fire:
 		_transition_tween.chain().tween_callback(func() -> void:
-			flood_water.visible = false
+			if not show_water:
+				flood_water.visible = false
+			if is_fire:
+				east_alley_wall.visible = false
 		)
+
+
+func _play_sfx(filename: String) -> void:
+	if filename.is_empty():
+		return
+	var path: String = "%s%s" % [SFX_DIR, filename]
+	if not ResourceLoader.exists(path):
+		return
+	var stream_res: AudioStream = load(path) as AudioStream
+	if stream_res == null:
+		return
+	transform_sfx.stop()
+	transform_sfx.stream = stream_res
+	transform_sfx.volume_db = -4.0
+	transform_sfx.play()

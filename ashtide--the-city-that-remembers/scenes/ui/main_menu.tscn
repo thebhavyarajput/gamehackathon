@@ -61,7 +61,8 @@ text = "Controls:
 • WASD — Walk / Sail Boat
 • Mouse — Look Around (Esc to unlock cursor)
 • E — Pick Up Clues, Talk, Board Boat
-• J or Tab — Open Memory Journal"
+• J — Open Memory Journal
+• P — Pause & Settings (Volume / Sensitivity)"
 
 [node name="PlayButton" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 48)

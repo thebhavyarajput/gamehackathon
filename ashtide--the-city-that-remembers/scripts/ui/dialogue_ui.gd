@@ -13,6 +13,8 @@ var _current_street_state: String = "normal"
 var _last_player_message: String = ""
 
 @onready var overlay: Control = $Overlay
+@onready var subtitle_panel: PanelContainer = $Overlay/SubtitlePanel
+@onready var subtitle_label: Label = $Overlay/SubtitlePanel/SubtitleLabel
 @onready var speaker_label: Label = $Overlay/Panel/Margin/VBox/Header/SpeakerLabel
 @onready var trust_label: Label = $Overlay/Panel/Margin/VBox/Header/TrustLabel
 @onready var body_label: Label = $Overlay/Panel/Margin/VBox/BodyLabel
@@ -34,6 +36,8 @@ func setup(ai_client: AIClient, voice_player: VoicePlayer = null) -> void:
 	if _ai_client != null:
 		_ai_client.reply_received.connect(_on_ai_reply_received)
 		_ai_client.request_failed.connect(_on_ai_request_failed)
+	if _voice_player != null:
+		_voice_player.subtitle_changed.connect(_on_subtitle_changed)
 
 
 func set_street_state(state: StreetController.StreetState) -> void:
@@ -63,8 +67,9 @@ func open_dialogue(npc_id: String, player: PlayerController) -> void:
 	_set_chat_busy(false)
 
 	var trust: int = GameState.get_trust(npc_id)
-	_show_main_menu(DialogueData.get_greeting(npc_id, trust))
-	_play_voice("greeting")
+	var greeting: String = DialogueData.get_greeting(npc_id, trust)
+	_show_main_menu(greeting)
+	_play_voice("greeting", greeting)
 
 
 func close_dialogue() -> void:
@@ -191,14 +196,14 @@ func _set_chat_busy(busy: bool) -> void:
 func _on_ask_night_pressed() -> void:
 	var data: Dictionary = DialogueData.CHARACTERS[_current_npc_id]
 	_show_main_menu(data["ask_night"])
-	_play_voice("ask_night")
+	_play_voice("ask_night", data["ask_night"])
 
 
 func _on_reassure_pressed() -> void:
 	var data: Dictionary = DialogueData.CHARACTERS[_current_npc_id]
 	GameState.change_trust(_current_npc_id, 1)
 	_show_main_menu(data["reassure_reply"])
-	_play_voice("reassure")
+	_play_voice("reassure", data["reassure_reply"])
 
 
 func _on_show_memory(memory_id: String) -> void:
@@ -211,19 +216,26 @@ func _on_show_memory(memory_id: String) -> void:
 		GameState.unlock_street_state(unlock_state)
 		street_state_requested.emit(unlock_state)
 		_show_main_menu(data["correct_reply"])
-		_play_voice("correct")
+		_play_voice("correct", data["correct_reply"])
 	elif memory_id == "disaster_log" or memory_id == "voice_recorder":
 		_show_main_menu(data["truth_reply"])
-		_play_voice("truth")
+		_play_voice("truth", data["truth_reply"])
 	else:
 		GameState.change_trust(_current_npc_id, -1)
 		_show_main_menu(data["wrong_reply"])
-		_play_voice("wrong")
+		_play_voice("wrong", data["wrong_reply"])
 
 
-func _play_voice(line_key: String) -> void:
+func _play_voice(line_key: String, subtitle_text: String = "") -> void:
 	if _voice_player != null:
-		_voice_player.play_line(_current_npc_id, line_key)
+		var data: Dictionary = DialogueData.CHARACTERS[_current_npc_id]
+		var full_sub: String = "%s: \"%s\"" % [data["name"], subtitle_text] if not subtitle_text.is_empty() else ""
+		_voice_player.play_line(_current_npc_id, line_key, full_sub)
+
+
+func _on_subtitle_changed(text: String) -> void:
+	subtitle_label.text = text
+	subtitle_panel.visible = not text.is_empty()
 
 
 func _clear_choices() -> void:

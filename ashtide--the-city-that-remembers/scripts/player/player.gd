@@ -8,14 +8,24 @@ extends CharacterBody3D
 var is_in_boat: bool = false
 var current_boat: Boat = null
 var interaction_locked: bool = false
+var _anim_time: float = 0.0
 
 @onready var camera_pivot: Node3D = $CameraPivot
-@onready var body_mesh: MeshInstance3D = $BodyMesh
+@onready var body_mesh: Node3D = $BodyMesh
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
+@onready var left_arm: Node3D = $BodyMesh/LeftArm
+@onready var right_arm: Node3D = $BodyMesh/RightArm
+@onready var left_leg: Node3D = $BodyMesh/LeftLeg
+@onready var right_leg: Node3D = $BodyMesh/RightLeg
+@onready var head_mesh: Node3D = $BodyMesh/Head
 
 
 func _ready() -> void:
 	_setup_input_actions()
+
+
+func _process(delta: float) -> void:
+	_animate_character(delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -56,6 +66,33 @@ func set_in_boat(aboard: bool, boat: Boat = null) -> void:
 	collision_shape.disabled = aboard
 	set_physics_process(not aboard)
 	velocity = Vector3.ZERO
+
+
+func _animate_character(delta: float) -> void:
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	var is_walking: bool = horiz_speed > 0.25 and not is_in_boat and not interaction_locked
+
+	if is_walking:
+		_anim_time += delta * 9.5
+		var swing: float = sin(_anim_time) * 0.55
+		left_arm.rotation.x = lerp(left_arm.rotation.x, swing, delta * 12.0)
+		right_arm.rotation.x = lerp(right_arm.rotation.x, -swing, delta * 12.0)
+		left_leg.rotation.x = lerp(left_leg.rotation.x, -swing * 0.9, delta * 12.0)
+		right_leg.rotation.x = lerp(right_leg.rotation.x, swing * 0.9, delta * 12.0)
+		body_mesh.position.y = lerp(body_mesh.position.y, absf(sin(_anim_time)) * 0.055, delta * 12.0)
+		head_mesh.rotation.x = lerp(head_mesh.rotation.x, 0.04, delta * 8.0)
+	else:
+		_anim_time += delta * 2.2
+		var breathe: float = sin(_anim_time) * 0.025
+		var target_y: float = (-0.12 if is_in_boat else 0.0) + breathe
+		var target_arm: float = sin(_anim_time * 0.8) * 0.04
+		var talk_nod: float = sin(_anim_time * 2.0) * 0.05 if interaction_locked else 0.0
+		left_arm.rotation.x = lerp(left_arm.rotation.x, target_arm, delta * 8.0)
+		right_arm.rotation.x = lerp(right_arm.rotation.x, -target_arm, delta * 8.0)
+		left_leg.rotation.x = lerp(left_leg.rotation.x, 0.0, delta * 8.0)
+		right_leg.rotation.x = lerp(right_leg.rotation.x, 0.0, delta * 8.0)
+		body_mesh.position.y = lerp(body_mesh.position.y, target_y, delta * 8.0)
+		head_mesh.rotation.x = lerp(head_mesh.rotation.x, talk_nod, delta * 8.0)
 
 
 func _setup_input_actions() -> void:

@@ -36,6 +36,31 @@ var npc_trust: Dictionary = {
 	"scientist": 2,
 }
 
+# Player settings (persisted across scenes during the session)
+var master_volume: float = 0.85
+var mouse_sensitivity: float = 0.003
+
+
+func _ready() -> void:
+	apply_volume()
+
+
+func apply_volume() -> void:
+	var bus_idx: int = AudioServer.get_bus_index("Master")
+	if bus_idx == -1:
+		return
+	AudioServer.set_bus_mute(bus_idx, master_volume <= 0.005)
+	AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(master_volume, 0.005)))
+
+
+func set_master_volume(value: float) -> void:
+	master_volume = clampf(value, 0.0, 1.0)
+	apply_volume()
+
+
+func set_mouse_sensitivity(value: float) -> void:
+	mouse_sensitivity = clampf(value, 0.001, 0.008)
+
 
 func collect_memory(memory_id: String) -> bool:
 	if memory_id in unlocked_memories:
