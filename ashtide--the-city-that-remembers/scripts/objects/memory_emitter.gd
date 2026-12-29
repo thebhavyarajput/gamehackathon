@@ -9,7 +9,10 @@ func get_prompt_text() -> String:
 
 
 func can_interact() -> bool:
-	return GameState.has_memory("voice_recorder")
+	for memory_id: String in GameState.MEMORY_DATA:
+		if not GameState.has_memory(memory_id):
+			return false
+	return true
 
 
 func interact(interactor: Node3D) -> void:
