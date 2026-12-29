@@ -69,6 +69,8 @@ const STATE_SETTINGS: Dictionary = {
 
 var current_state: StreetState = StreetState.NORMAL
 var _transition_tween: Tween
+var _water_time: float = 0.0
+var _is_transitioning: bool = false
 
 @onready var directional_light: DirectionalLight3D = $Lighting/DirectionalLight3D
 @onready var world_environment: WorldEnvironment = $Lighting/WorldEnvironment
@@ -93,6 +95,12 @@ func _ready() -> void:
 	rain_particles.emitting = false
 	ember_particles.emitting = false
 	door_status_light.light_color = Color(1.0, 0.2, 0.2)
+
+
+func _process(delta: float) -> void:
+	if current_state == StreetState.FLOOD and flood_water.visible and not _is_transitioning:
+		_water_time += delta
+		flood_water.position.y = WATER_FLOOD_Y + sin(_water_time * 1.4) * 0.035
 
 
 func toggle_flood() -> void:
@@ -148,6 +156,7 @@ func _apply_state(state: StreetState) -> void:
 	elif is_untouched:
 		transformation_impact.emit(0.08, 0.3)
 
+	_is_transitioning = true
 	_transition_tween = create_tween()
 	_transition_tween.set_parallel(true)
 
@@ -189,13 +198,13 @@ func _apply_state(state: StreetState) -> void:
 			env, "fog_density", settings["fog_density"], TRANSITION_DURATION
 		)
 
-	if not show_water or is_fire:
-		_transition_tween.chain().tween_callback(func() -> void:
-			if not show_water:
-				flood_water.visible = false
-			if is_fire:
-				east_alley_wall.visible = false
-		)
+	_transition_tween.chain().tween_callback(func() -> void:
+		_is_transitioning = false
+		if not show_water:
+			flood_water.visible = false
+		if is_fire:
+			east_alley_wall.visible = false
+	)
 
 
 func _play_sfx(filename: String) -> void:
