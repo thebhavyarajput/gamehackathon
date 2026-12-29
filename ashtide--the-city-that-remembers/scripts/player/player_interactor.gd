@@ -61,6 +61,10 @@ func _find_closest_interactable() -> Interactable:
 
 	for area: Area3D in get_overlapping_areas():
 		if area is Interactable and area.can_interact():
+			# The balcony badge overlaps the street below. Reach its platform first.
+			if area is MemoryObject and area.memory_id == "melted_badge":
+				if player.global_position.y < area.global_position.y - 0.05:
+					continue
 			var dist_sq: float = area.global_position.distance_squared_to(player.global_position)
 			if dist_sq < best_dist_sq:
 				best_dist_sq = dist_sq
