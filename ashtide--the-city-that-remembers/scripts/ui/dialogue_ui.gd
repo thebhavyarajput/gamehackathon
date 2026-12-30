@@ -1,8 +1,11 @@
 class_name DialogueUI
 extends CanvasLayer
 
+const Style = preload("res://scripts/ui/harbour_style.gd")
+
 signal street_state_requested(state: StreetController.StreetState)
 signal dialogue_closed
+signal line_displayed(npc_id: String, words: String)
 
 var _current_npc_id: String = ""
 var _showing_objects: bool = false
@@ -10,6 +13,7 @@ var _player: PlayerController = null
 var _ai_client: AIClient = null
 var _voice_player: VoicePlayer = null
 var _current_street_state: String = "normal"
+var _awaiting_reply: bool = false
 var _last_player_message: String = ""
 
 @onready var overlay: Control = $Overlay
@@ -25,6 +29,29 @@ var _last_player_message: String = ""
 
 
 func _ready() -> void:
+	for panel in [$Overlay/Panel,subtitle_panel]:
+		panel.anchor_left = 0.5
+		panel.offset_left = 0
+		panel.offset_right = -28
+	$Overlay/Panel.offset_bottom = -42
+	$Overlay/Panel.offset_top = -420
+	$Overlay/Panel.add_theme_stylebox_override("panel",Style.plate(Color("071116ed")))
+	speaker_label.add_theme_color_override("font_color",Style.GOLD)
+	speaker_label.add_theme_font_size_override("font_size",19)
+	trust_label.add_theme_color_override("font_color",Style.MIST)
+	trust_label.add_theme_font_size_override("font_size",14)
+	body_label.add_theme_font_size_override("font_size",18)
+	body_label.add_theme_constant_override("line_spacing",4)
+	body_label.custom_minimum_size.y = 58
+	body_label.add_theme_color_override("font_color",Style.PAPER)
+	chat_input.placeholder_text = "Ask a question…"
+	Style.action(send_button,34)
+	subtitle_panel.add_theme_stylebox_override("panel",Style.plate())
+	subtitle_panel.anchor_top = 0
+	subtitle_panel.anchor_bottom = 0
+	subtitle_panel.offset_top = 54
+	subtitle_panel.offset_bottom = 106
+	subtitle_panel.grow_vertical = Control.GROW_DIRECTION_END
 	overlay.visible = false
 	send_button.pressed.connect(_on_send_pressed)
 	chat_input.text_submitted.connect(_on_text_submitted)
@@ -68,8 +95,16 @@ func open_dialogue(npc_id: String, player: PlayerController) -> void:
 
 	var trust: int = GameState.get_trust(npc_id)
 	var greeting: String = DialogueData.get_greeting(npc_id, trust)
+	var witness := ["child","guard","scientist"].find(npc_id)
+	if witness in GameState.solved and trust > 0:
+		greeting = [
+			"You know the bell now. You can call her too.",
+			"I did get them on that train. I couldn’t remember if I had. Thank you.",
+			"When you see her on the recording, please tell me. I’ve forgotten what she sounded like."
+		][witness]
 	_show_main_menu(greeting)
-	_play_voice("greeting", greeting)
+	if witness not in GameState.solved:
+		_play_voice("greeting", greeting)
 
 
 func close_dialogue() -> void:
@@ -89,9 +124,10 @@ func _show_main_menu(speech_text: String) -> void:
 	var data: Dictionary = DialogueData.CHARACTERS[_current_npc_id]
 	var trust: int = GameState.get_trust(_current_npc_id)
 
-	speaker_label.text = "%s (%s)" % [data["name"], data["role"]]
-	trust_label.text = "Trust: %s" % DialogueData.get_trust_label(trust)
+	speaker_label.text = "%s     /     %s" % [data["name"], data["role"].to_upper()]
+	trust_label.text = "TRUST    %s" % DialogueData.get_trust_label(trust)
 	body_label.text = speech_text
+	line_displayed.emit(_current_npc_id, speech_text)
 	chat_row.visible = (trust > 0)
 
 	_clear_choices()
@@ -104,7 +140,7 @@ func _show_main_menu(speech_text: String) -> void:
 	_add_choice("Ask about that night", _on_ask_night_pressed)
 
 	if GameState.unlocked_memories.size() > 0:
-		_add_choice("Show a Memory Object...", _show_object_choices)
+		_add_choice("Show evidence", _show_object_choices)
 
 	var target_state: StreetController.StreetState = data["unlock_state"]
 	if GameState.is_street_state_unlocked(target_state):
@@ -112,7 +148,7 @@ func _show_main_menu(speech_text: String) -> void:
 			street_state_requested.emit(target_state)
 			_show_main_menu("The air around you shifts back to that memory.")
 		)
-		_add_choice("Return street to Ruined (Normal)", func() -> void:
+		_add_choice("Return to the ruined street", func() -> void:
 			street_state_requested.emit(StreetController.StreetState.NORMAL)
 			_show_main_menu("The street settles back to how you first woke up.")
 		)
@@ -167,7 +203,8 @@ func _submit_chat_message(raw_text: String) -> void:
 
 
 func _on_ai_reply_received(dialogue_text: String, emotion: String) -> void:
-	if not overlay.visible:
+	if not _awaiting_reply:
+		send_button.disabled = false
 		return
 	_set_chat_busy(false)
 	chat_input.clear()
@@ -177,7 +214,8 @@ func _on_ai_reply_received(dialogue_text: String, emotion: String) -> void:
 
 
 func _on_ai_request_failed(error_message: String) -> void:
-	if not overlay.visible:
+	if not _awaiting_reply:
+		send_button.disabled = false
 		return
 	push_warning("AI request failed, using written fallback: %s" % error_message)
 	_set_chat_busy(false)
@@ -189,8 +227,10 @@ func _on_ai_request_failed(error_message: String) -> void:
 
 
 func _set_chat_busy(busy: bool) -> void:
+	# Only the conversation that sent the request may consume its result.
+	_awaiting_reply = busy
 	chat_input.editable = not busy
-	send_button.disabled = busy
+	send_button.disabled = busy or (_ai_client != null and _ai_client.is_busy())
 
 
 func _on_ask_night_pressed() -> void:
@@ -235,17 +275,30 @@ func _play_voice(line_key: String, subtitle_text: String = "") -> void:
 
 func _on_subtitle_changed(text: String) -> void:
 	subtitle_label.text = text
-	subtitle_panel.visible = not text.is_empty()
+	subtitle_panel.visible = not text.is_empty() and not text.contains(body_label.text)
 
 
 func _clear_choices() -> void:
 	for child: Node in choices_box.get_children():
+		choices_box.remove_child(child)
 		child.queue_free()
 
 
 func _add_choice(label_text: String, callback: Callable) -> void:
 	var button: Button = Button.new()
+	Style.action(button,36)
 	button.text = label_text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(callback)
 	choices_box.add_child(button)
+	if choices_box.get_child_count() == 1 and not chat_input.has_focus():
+		button.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if overlay.visible and event.is_action_pressed("ui_cancel"):
+		if chat_input.has_focus():
+			chat_input.release_focus()
+		else:
+			close_dialogue()
+		get_viewport().set_input_as_handled()

@@ -1,6 +1,6 @@
-[gd_scene format=3 load_steps=18]
+[gd_scene format=3 uid="uid://mvhwnk7mufdv"]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://bmaa2w1vd7py5" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" uid="uid://bly2i7bqh8uw1" path="res://scenes/street/street.tscn" id="2_street"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/objects/boat.tscn" id="4_boat"]
@@ -9,10 +9,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_ui.tscn" id="7_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/journal_ui.tscn" id="8_journal"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ending_ui.tscn" id="9_ending"]
-[ext_resource type="Script" path="res://scripts/objects/memory_emitter.gd" id="10_emitter"]
-[ext_resource type="Script" path="res://scripts/ai/ai_client.gd" id="11_ai"]
-[ext_resource type="Script" path="res://scripts/audio/voice_player.gd" id="12_voice"]
-[ext_resource type="Script" path="res://scripts/audio/ambience_player.gd" id="13_ambience"]
+[ext_resource type="Script" uid="uid://baymul2j2koyg" path="res://scripts/objects/memory_emitter.gd" id="10_emitter"]
+[ext_resource type="Script" uid="uid://eslmp3xney5m" path="res://scripts/ai/ai_client.gd" id="11_ai"]
+[ext_resource type="Script" uid="uid://cfiu7bg5cw27g" path="res://scripts/audio/voice_player.gd" id="12_voice"]
+[ext_resource type="Script" uid="uid://0wpaojmdttko" path="res://scripts/audio/ambience_player.gd" id="13_ambience"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="14_pause"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pedestal"]
@@ -24,54 +24,51 @@ albedo_color = Color(0.22, 0.26, 0.34, 1)
 [sub_resource type="SphereShape3D" id="SphereShape3D_emitter"]
 radius = 1.6
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=1136884904]
 script = ExtResource("1_main")
 
-[node name="Street" parent="." instance=ExtResource("2_street")]
+[node name="Street" parent="." unique_id=1203985338 instance=ExtResource("2_street")]
 
-[node name="Player" parent="." instance=ExtResource("3_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 14)
+[node name="Player" parent="." unique_id=627528322 instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 0.1, 14)
 
-[node name="Boat" parent="." instance=ExtResource("4_boat")]
+[node name="Boat" parent="." unique_id=293103856 instance=ExtResource("4_boat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 6.5)
 
-[node name="WetPhotoPedestal" type="CSGBox3D" parent="."]
+[node name="WetPhotoPedestal" type="CSGBox3D" parent="." unique_id=1291510084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 2)
 use_collision = true
 size = Vector3(0.8, 1.1, 0.8)
 material = SubResource("StandardMaterial3D_pedestal")
 
-[node name="WetPhoto" parent="." instance=ExtResource("5_mem")]
+[node name="WetPhoto" parent="." unique_id=1760821658 instance=ExtResource("5_mem")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 2)
-memory_id = "wet_photo"
-display_name = "Wet Photo"
-object_color = Color(0.45, 0.82, 1, 1)
 
-[node name="MeltedBadge" parent="." instance=ExtResource("5_mem")]
+[node name="MeltedBadge" parent="." unique_id=1543462272 instance=ExtResource("5_mem")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1.38, -14.5)
 memory_id = "melted_badge"
 display_name = "Melted Guard Badge"
 object_color = Color(1, 0.5, 0.2, 1)
 
-[node name="CleanPass" parent="." instance=ExtResource("5_mem")]
+[node name="CleanPass" parent="." unique_id=77329568 instance=ExtResource("5_mem")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 0)
 memory_id = "clean_pass"
 display_name = "Clean Lab Pass"
 object_color = Color(0.95, 0.95, 0.85, 1)
 
-[node name="DisasterLog" parent="." instance=ExtResource("5_mem")]
+[node name="DisasterLog" parent="." unique_id=148526735 instance=ExtResource("5_mem")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, 0)
 memory_id = "disaster_log"
 display_name = "Burnt Disaster Log"
 object_color = Color(0.9, 0.3, 0.3, 1)
 
-[node name="CentralPillar" type="CSGBox3D" parent="."]
+[node name="CentralPillar" type="CSGBox3D" parent="." unique_id=1271099822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -7)
 use_collision = true
 size = Vector3(1, 1.1, 1)
 material = SubResource("StandardMaterial3D_pillar")
 
-[node name="VoiceRecorder" parent="." instance=ExtResource("5_mem")]
+[node name="VoiceRecorder" parent="." unique_id=2135829641 instance=ExtResource("5_mem")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -7)
 memory_id = "voice_recorder"
 display_name = "Cracked Voice Recorder"
@@ -79,49 +76,47 @@ object_color = Color(0.75, 0.55, 1, 1)
 required_memory_id = "disaster_log"
 locked_message = "Locked: Find the Burnt Disaster Log in the West Power Room first."
 
-[node name="MemoryEmitter" type="Area3D" parent="."]
+[node name="MemoryEmitter" type="Area3D" parent="." unique_id=1714690304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -7)
 script = ExtResource("10_emitter")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MemoryEmitter"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MemoryEmitter" unique_id=281005130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("SphereShape3D_emitter")
 
-[node name="Mira" parent="." instance=ExtResource("6_npc")]
+[node name="Mira" parent="." unique_id=106825603 instance=ExtResource("6_npc")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.4, 0, 9.5)
-npc_id = "child"
-npc_name = "Mira"
 body_color = Color(0.35, 0.68, 0.88, 1)
 visual_scale = Vector3(0.75, 0.72, 0.75)
 
-[node name="Voss" parent="." instance=ExtResource("6_npc")]
+[node name="Kabir" parent="." unique_id=1522390760 instance=ExtResource("6_npc")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.4, 0, -9.5)
 npc_id = "guard"
-npc_name = "Voss"
+npc_name = "Kabir"
 body_color = Color(0.85, 0.5, 0.22, 1)
 visual_scale = Vector3(1.08, 1.05, 1.08)
 
-[node name="DrKael" parent="." instance=ExtResource("6_npc")]
+[node name="DrSen" parent="." unique_id=1820960620 instance=ExtResource("6_npc")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.8, 0, -2.5)
 npc_id = "scientist"
-npc_name = "Dr. Kael"
+npc_name = "Dr. Sen"
 body_color = Color(0.88, 0.9, 0.94, 1)
 
-[node name="DialogueUI" parent="." instance=ExtResource("7_dialogue")]
+[node name="DialogueUI" parent="." unique_id=128287754 instance=ExtResource("7_dialogue")]
 
-[node name="JournalUI" parent="." instance=ExtResource("8_journal")]
+[node name="JournalUI" parent="." unique_id=1494827040 instance=ExtResource("8_journal")]
 
-[node name="EndingUI" parent="." instance=ExtResource("9_ending")]
+[node name="EndingUI" parent="." unique_id=177131913 instance=ExtResource("9_ending")]
 
-[node name="AIClient" type="Node" parent="."]
+[node name="AIClient" type="Node" parent="." unique_id=2013000019]
 script = ExtResource("11_ai")
 
-[node name="HTTPRequest" type="HTTPRequest" parent="AIClient"]
+[node name="HTTPRequest" type="HTTPRequest" parent="AIClient" unique_id=1331813576]
 
-[node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
+[node name="VoicePlayer" type="AudioStreamPlayer" parent="." unique_id=1330514459]
 script = ExtResource("12_voice")
 
-[node name="AmbiencePlayer" type="AudioStreamPlayer" parent="."]
+[node name="AmbiencePlayer" type="AudioStreamPlayer" parent="." unique_id=407180759]
 script = ExtResource("13_ambience")
 
-[node name="PauseMenu" parent="." instance=ExtResource("14_pause")]
+[node name="PauseMenu" parent="." unique_id=1095602267 instance=ExtResource("14_pause")]

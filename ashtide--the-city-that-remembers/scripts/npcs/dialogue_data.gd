@@ -12,7 +12,7 @@ const CHARACTERS: Dictionary = {
 		"trust_1": "Why are you staring at me? I didn't break anything.",
 		"trust_high": "Don't walk too close to the edge. The black water still remembers.",
 		"ask_night": "The seawall cracked like thunder. Cold water swallowed the street, and everyone ran upstairs without me.",
-		"correct_reply": "Where did you find this...? That's me by the seawall. I pulled the floodgate lever because the sirens scared me. Look—the water is coming back.",
+		"correct_reply": "Where did you find this...? That's me by the seawall. I turned that key and the street filled up. I was only trying to call the ferry. Look, it’s coming back.",
 		"wrong_reply": "Fire? No! You're lying—water drowned everything! Stop trying to trick me!",
 		"truth_reply": "Operator 01 triggered the floodgate...? Then I didn't drown the street alone... You caused it?",
 		"reassure_reply": "Okay... maybe you aren't trying to hurt me. I'll listen.",
@@ -24,7 +24,7 @@ const CHARACTERS: Dictionary = {
 		],
 	},
 	"guard": {
-		"name": "Voss",
+		"name": "Kabir",
 		"role": "The Guard",
 		"target_memory": "melted_badge",
 		"unlock_state": StreetController.StreetState.FIRE,
@@ -35,7 +35,7 @@ const CHARACTERS: Dictionary = {
 		"ask_night": "There was no flood. An explosion tore open the east lab, orange smoke choked the air, and the alley walls collapsed.",
 		"correct_reply": "My sector badge... I locked the east blast doors from outside when the fire started. I told myself nobody was inside... Watch that east wall—the fire still owns it.",
 		"wrong_reply": "A flood? Nonsense! Look at the ash in your hands—stop denying the fire!",
-		"truth_reply": "Both the flood and the fire... triggered by your ID? So that's why the sirens didn't make sense...",
+		"truth_reply": "Your ID opened the gate at 04:17. But I could already smell smoke at 04:16. There were two blasts.",
 		"reassure_reply": "Alright... take a breath. Maybe I judged you too fast. What do you have?",
 		"fallback_emotion": "defensive",
 		"fallback_lines": [
@@ -45,7 +45,7 @@ const CHARACTERS: Dictionary = {
 		],
 	},
 	"scientist": {
-		"name": "Dr. Kael",
+		"name": "Dr. Sen",
 		"role": "The Scientist",
 		"target_memory": "clean_pass",
 		"unlock_state": StreetController.StreetState.UNTOUCHED,
@@ -54,9 +54,9 @@ const CHARACTERS: Dictionary = {
 		"trust_1": "Please lower your voice. There is no incident to investigate here.",
 		"trust_high": "Good evening. As you can see, the street is intact and the city is simply asleep.",
 		"ask_night": "Nothing happened that night. The streetlamps work, the power is steady, and everyone is safe.",
-		"correct_reply": "You found the post-incident pass... Very well. I built the Memory Emitter to hide what Operator 01 did. Look—see the city as it was before the ruin.",
+		"correct_reply": "You found the post-incident pass... Very well. Every night I wake up at 04:17 with a pen in my hand. That signature is mine. The west archive will open now.",
 		"wrong_reply": "That object is corrupted noise. Nothing happened on this street—stop insisting otherwise.",
-		"truth_reply": "You read your own log... You asked me to wipe everyone's memory, including yours. Inspect the Central Pillar when you are ready to decide.",
+		"truth_reply": "I saved your last call. Put the recorder in the pillar. Please listen to the whole thing before you come back.",
 		"reassure_reply": "Very well. Let us speak calmly, like professionals.",
 		"fallback_emotion": "calm",
 		"fallback_lines": [

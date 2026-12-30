@@ -15,10 +15,26 @@ const STATE_FILES: Dictionary = {
 
 var _current_state: StreetController.StreetState = StreetController.StreetState.NORMAL
 var _fade_tween: Tween
+var _mix_tween: Tween
+var _bed_db := SILENT_VOLUME_DB:
+	set(value):
+		_bed_db = value
+		volume_db = _bed_db + _duck_db
+var _duck_db := 0.0:
+	set(value):
+		_duck_db = value
+		volume_db = _bed_db + _duck_db
+
+
+func cinematic(enabled: bool) -> void:
+	if _mix_tween and _mix_tween.is_valid():
+		_mix_tween.kill()
+	_mix_tween = create_tween()
+	_mix_tween.tween_property(self,"_duck_db",-14.0 if enabled else 0.0,0.18 if enabled else 1.25)
 
 
 func _ready() -> void:
-	volume_db = SILENT_VOLUME_DB
+	_bed_db = SILENT_VOLUME_DB
 	play_for_state(StreetController.StreetState.NORMAL)
 
 
@@ -33,7 +49,7 @@ func play_for_state(state: StreetController.StreetState) -> void:
 	if target_path.is_empty():
 		if playing:
 			_fade_tween = create_tween()
-			_fade_tween.tween_property(self, "volume_db", SILENT_VOLUME_DB, FADE_SECONDS)
+			_fade_tween.tween_property(self, "_bed_db", SILENT_VOLUME_DB, FADE_SECONDS)
 			_fade_tween.chain().tween_callback(stop)
 		return
 
@@ -53,7 +69,7 @@ func play_for_state(state: StreetController.StreetState) -> void:
 
 	if playing:
 		_fade_tween = create_tween()
-		_fade_tween.tween_property(self, "volume_db", SILENT_VOLUME_DB, FADE_SECONDS * 0.5)
+		_fade_tween.tween_property(self, "_bed_db", SILENT_VOLUME_DB, FADE_SECONDS * 0.5)
 		_fade_tween.chain().tween_callback(func() -> void:
 			_start_stream(new_stream)
 		)
@@ -63,10 +79,10 @@ func play_for_state(state: StreetController.StreetState) -> void:
 
 func _start_stream(new_stream: AudioStream) -> void:
 	stream = new_stream
-	volume_db = SILENT_VOLUME_DB
+	_bed_db = SILENT_VOLUME_DB
 	play()
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(self, "volume_db", TARGET_VOLUME_DB, FADE_SECONDS)
+	_fade_tween.tween_property(self, "_bed_db", TARGET_VOLUME_DB, FADE_SECONDS)
 
 
 func _find_audio_path(base_name: String) -> String:

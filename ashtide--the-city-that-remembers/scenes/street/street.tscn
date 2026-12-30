@@ -1,7 +1,9 @@
-[gd_scene format=3 uid="uid://bly2i7bqh8uw1" load_steps=23]
+[gd_scene format=3 uid="uid://bly2i7bqh8uw1" load_steps=24]
 
 [ext_resource type="Script" path="res://scripts/street/street_controller.gd" id="1_street"]
 [ext_resource type="Script" path="res://scripts/street/street_details.gd" id="2_details"]
+
+[ext_resource type="Shader" path="res://scenes/street/flood_water.gdshader" id="3_water"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
 albedo_color = Color(0.22, 0.22, 0.24, 1)
@@ -48,19 +50,17 @@ height = 0.44
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 1
-background_color = Color(0.07, 0.09, 0.15, 1)
+background_color = Color(0.075, 0.115, 0.23, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.28, 0.32, 0.42, 1)
+ambient_light_color = Color(0.34, 0.40, 0.55, 1)
 ambient_light_energy = 0.85
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.1, 0.13, 0.19, 1)
-fog_density = 0.016
+fog_light_color = Color(0.14, 0.20, 0.35, 1)
+fog_density = 0.023
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_water"]
-transparency = 1
-albedo_color = Color(0.12, 0.42, 0.54, 0.68)
-roughness = 0.15
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+shader = ExtResource("3_water")
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_water"]
 size = Vector2(28, 40)
@@ -99,7 +99,9 @@ script = ExtResource("1_street")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Lighting"]
 transform = Transform3D(0.819152, -0.405580, 0.405580, 0.000000, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
-light_energy = 0.9
+light_color = Color(0.78, 0.84, 0.94, 1)
+light_energy = 0.95
+shadow_opacity = 0.81
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
@@ -114,7 +116,8 @@ material = SubResource("StandardMaterial3D_floor")
 [node name="FloodWater" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 visible = false
-material_override = SubResource("StandardMaterial3D_water")
+cast_shadow = 0
+material_override = SubResource("ShaderMaterial_water")
 mesh = SubResource("PlaneMesh_water")
 
 [node name="Walls" type="Node3D" parent="."]
@@ -370,14 +373,26 @@ script = ExtResource("2_details")
 [node name="NeonCyanLeft" type="OmniLight3D" parent="NeonLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 3.2, -10)
 light_color = Color(0.3, 0.85, 1, 1)
-light_energy = 1.4
-omni_range = 8.0
+light_energy = 3.2
+omni_range = 9.0
 
 [node name="NeonVioletRight" type="OmniLight3D" parent="NeonLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 3.2, -10)
 light_color = Color(0.55, 0.38, 1, 1)
-light_energy = 1.3
-omni_range = 8.0
+light_energy = 3.0
+omni_range = 9.0
+
+[node name="DockCyan" type="OmniLight3D" parent="NeonLights"]
+position = Vector3(2.6, 3.1, 10.0)
+light_color = Color(0.18, 0.83, 1, 1)
+light_energy = 4.0
+omni_range = 9.0
+
+[node name="ShopViolet" type="OmniLight3D" parent="NeonLights"]
+position = Vector3(-2.8, 3.1, 10.0)
+light_color = Color(0.86, 0.35, 1, 1)
+light_energy = 3.5
+omni_range = 9.0
 
 [node name="RainParticles" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)

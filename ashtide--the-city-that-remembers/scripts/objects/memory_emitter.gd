@@ -5,7 +5,7 @@ signal activated(interactor: PlayerController)
 
 
 func get_prompt_text() -> String:
-	return "Activate Memory Emitter (Final Choice)"
+	return "Night tram" if GameState.tape_heard else "Play the sealed recording"
 
 
 func can_interact() -> bool:

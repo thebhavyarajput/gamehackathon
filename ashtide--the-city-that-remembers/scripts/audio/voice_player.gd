@@ -11,8 +11,7 @@ func _ready() -> void:
 
 
 func play_line(npc_id: String, line_key: String, subtitle_text: String = "") -> void:
-	if not subtitle_text.is_empty():
-		subtitle_changed.emit(subtitle_text)
+	stop_voice()
 
 	var file_prefix: String = _npc_prefix(npc_id)
 	var mp3_path: String = "%s%s_%s.mp3" % [VOICE_DIR, file_prefix, line_key]
@@ -30,7 +29,7 @@ func play_line(npc_id: String, line_key: String, subtitle_text: String = "") -> 
 	if stream_res == null:
 		return
 
-	stop()
+	subtitle_changed.emit(subtitle_text)
 	stream = stream_res
 	play()
 
@@ -49,8 +48,8 @@ func _npc_prefix(npc_id: String) -> String:
 		"child":
 			return "mira"
 		"guard":
-			return "voss"
+			return "kabir"
 		"scientist":
-			return "kael"
+			return "sen"
 		_:
 			return npc_id
