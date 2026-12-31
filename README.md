@@ -1,27 +1,34 @@
 # Ashtide: The City That Remembers
 
-A ~15-minute third-person 3D mystery adventure built with **Godot 4 (GDScript, Compatibility renderer, Web Export)** for the **Ultimate AI Game Hackathon** by Starfield Labs.
+A first- and third-person 3D mystery adventure built with **Godot 4 (GDScript, Compatibility renderer, Web Export)** for the **Ultimate AI Game Hackathon** by Starfield Labs.
 
 > **Pitch:** Three people remember the same night differently, and whoever you make them believe becomes real.
 
 ---
 
+## Play or run locally
+
+[Play free on itch.io](https://thebhavyarajput.itch.io/ashtide-the-city-that-remembers) in a desktop browser. Select **Run game**, then **New Game**. For a quick demo, find the Wet Photo and show it to Mira.
+
+To run locally, import `ashtide--the-city-that-remembers/project.godot` into Godot 4.8 and press **F5**. The investigation works with written dialogue when the AI backend is unavailable.
+
 ## Story & Core Loop
 You wake on a ruined futuristic street with no memory of what happened. Three survivors cling to conflicting memories:
 - **Mira (The Child)** remembers a **Flood** that swallowed the street.
-- **Voss (The Guard)** remembers a **Fire** that tore through the east lab.
-- **Dr. Kael (The Scientist)** insists **nothing happened** and the street is untouched.
+- **Kabir (The Guard)** remembers a **Fire** that tore through the east lab.
+- **Dr. Sen (The Scientist)** insists **nothing happened** and the street is untouched.
 
-**Loop:** Explore → find a memory object → show it to a character and talk → their memory changes, the **street physically transforms** (rising water crossable by boat, collapsing walls, or powered doors opening), and a new clue becomes reachable. Uncover all **5 memories** to reach the **Central Memory Pillar** and choose between **2 endings**.
+**Loop:** Explore → find a memory object → show it to a character and talk → their memory changes, the **street physically transforms** (rising water crossable by boat, collapsing walls, or powered doors opening), and a new clue becomes reachable. Uncover all **5 memories** to reach the **Central Memory Pillar**, then follow the Night Tram into the city. Later choices lead to **four endings**.
 
 ---
 
 ## Controls
-- **WASD** — Walk / Sail Boat
+- **WASD** — Move / sail. Hold **C** to walk or **Shift** to sprint on foot.
+- **Q** — Echo Scan. **M** opens the district map. **V** switches cameras.
 - **Mouse** — Look Around (`Esc` unlocks cursor in browser)
 - **E** — Pick up clues, talk to characters, board/exit boat, activate ending emitter
 - **J** — Open Memory Journal (`0/5` clues, current street state, character trust)
-- **P** — Pause Menu & Settings (Master Volume, Mouse Sensitivity, Controls Help)
+- **P** — Pause, save, load or adjust settings. The game has autosave and three manual save slots.
 
 ---
 
@@ -46,7 +53,9 @@ You wake on a ruined futuristic street with no memory of what happened. Three su
 | **Google Gemini API (`gemini-3.5-flash-lite`)** | In-character NPC dialogue via Cloudflare Worker with structured `{ dialogue, emotion }` JSON | Google AI Studio API |
 | **ElevenLabs** | Pre-generated character voice clip(s) (e.g., `mira_greeting.mp3`) | ElevenLabs Free tier |
 | **Cloudflare Workers** | Serverless proxy keeping API keys secret, handling CORS and rate limiting | Cloudflare Free plan |
-| **Low-poly 3D characters, street, props** | All meshes built directly inside Godot 4 (`player.tscn`, `npc.tscn`, `street.tscn`, `street_details.gd`) | 100% original in-project work |
+| **OpenAI Codex** | Campaign expansion, movement, camera, save slots, Echo Scan, interfaces and browser testing | AI-assisted development |
+| **OpenAI image generation** | Original character concept art and texture references for the game world and cast | Generated for Ashtide |
+| **Godot and procedural meshes** | In-game geometry, articulated character meshes, district details and effects | In-project work |
 | **Ambience & SFX WAV loops** | Procedurally synthesized via Python stdlib (`assets/audio/ambience/*.wav`, `assets/audio/sfx/*.wav`) | 100% original in-project work |
 
 ---
